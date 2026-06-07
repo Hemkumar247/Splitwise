@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SplitFlow
 
-## Getting Started
+SplitFlow is a production-ready expense splitting app built with Next.js 15, TypeScript, Tailwind CSS, Framer Motion, shadcn-style UI primitives, and Supabase.
 
-First, run the development server:
+It uses secure Expense IDs instead of phone numbers, supports direct and group expenses, stores bills in Supabase Storage, and calculates clean settlement suggestions from real balances.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Features
+
+- Email and password authentication with Supabase Auth
+- Auto-generated unique Expense IDs like `EXP_83FK29`
+- Friends workflow using Expense IDs
+- Group creation and member invites using Expense IDs
+- Expense creation with equal, percentage, and exact split modes
+- Bill uploads to a private Supabase Storage bucket
+- Balance tracking and settlement recording
+- Dark and light mode with glassmorphism UI
+- Server actions for mutations and optimistic UI for key workflows
+- Full Supabase SQL migration with RLS and storage policies
+
+## Tech stack
+
+- Next.js 15
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- Framer Motion
+- Supabase Auth, Postgres, and Storage
+
+## Project structure
+
+```text
+src/
+  app/
+    (auth)/           public auth routes
+    (app)/            protected application routes
+    actions/          server actions
+  components/         UI, forms, layout, and page sections
+  lib/                Supabase helpers, formatters, validation, data loaders
+  types/              app-facing TypeScript types
+supabase/
+  migrations/         schema, RLS, helper functions, and storage policies
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Environment variables
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create `.env.local` with:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+```
 
-## Learn More
+An `.env.example` file is included.
 
-To learn more about Next.js, take a look at the following resources:
+## Supabase setup
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Create a Supabase project.
+2. Apply the SQL migration in [supabase/migrations/20260607043000_splitflow_schema.sql](/C:/Users/Hem Kumar/Downloads/splitwise/supabase/migrations/20260607043000_splitflow_schema.sql:1).
+3. Confirm email/password auth is enabled in Supabase Auth.
+4. Add the environment variables to `.env.local`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The migration creates:
 
-## Deploy on Vercel
+- `profiles`
+- `friendships`
+- `groups`
+- `group_members`
+- `expenses`
+- `expense_splits`
+- `settlements`
+- `expense-bills` storage bucket
+- RLS policies for database and storage access
+- Trigger-based profile creation and Expense ID generation
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Local development
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm install
+npm run dev
+```
+
+Useful checks:
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Notes
+
+- The app expects the profile trigger to be present before new users sign up.
+- Bills are uploaded through server actions and stored under the related expense ID path.
+- Settlement suggestions are computed from the net ledger built from expenses and recorded settlements.

@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dev server logs
+*.log
+
+# scratch / test files
+test-supabase.mjs
+deep-research-report.md
